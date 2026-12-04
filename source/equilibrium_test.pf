@@ -989,6 +989,51 @@ contains
     end subroutine
 
     @test
+    subroutine test_gamma_s_fallback_without_partials
+        ! Regression test for the gamma_s fallback in EqSolver_post_process.
+        ! When partials are not computed, gamma_s = cp_eq/(cp_eq - n*R/1000),
+        ! with cp_eq in kJ/(kg*K). Previously n was subtracted without the
+        ! R/1000 factor, giving gamma_s close to 1.
+
+        type(Mixture) :: reac, prod
+        type(EqSolver) :: solver
+        type(EqSolution) :: solution
+        real(dp) :: weights(2), of_ratio, b_reac(5)
+        real(dp), parameter :: tol = 1.0d-12
+
+        reac = Mixture(all_thermo, ['H2 ', 'Air'])
+        prod = Mixture(all_thermo, [ &
+            'Ar  ', 'C   ', 'CO  ', 'CO2 ', 'H   ', &
+            'H2  ', 'H2O ', 'HNO ', 'HO2 ', 'HNO2', &
+            'HNO3', 'N   ', 'NH  ', 'NO  ', 'N2  ', &
+            'N2O3', 'O   ', 'O2  ', 'OH  ', 'O3  '  &
+        ])
+
+        solver = EqSolver(prod, reac)
+        solution = EqSolution(solver)
+
+        of_ratio = reac%of_from_equivalence([0.0d0, 1.0d0], [1.0d0, 0.0d0], 1.0d0)
+        weights = reac%weights_from_of([0.0d0, 1.0d0], [1.0d0, 0.0d0], of_ratio)
+        b_reac = reac%element_amounts_from_weights(weights)
+        solution%constraints = EqConstraints('tp', 3000.0d0, 1.01325d0, b_reac)
+        solution%T = 3000.0d0
+        call solver%products%calc_thermo(solution%thermo, solution%T)
+
+        ! No partials argument: post_process uses the gamma_s fallback
+        call solver%solve(solution, 'tp', 3000.0d0, 1.01325d0, weights)
+        @assertTrue(solution%converged)
+
+        ! Without partials, cp_eq is the frozen cp, so gamma_s must equal cp_fr/cv_fr
+        @assertRelativelyEqual(solution%cp_fr, solution%cp_eq, tol)
+        @assertRelativelyEqual(solution%cp_fr/solution%cv_fr, solution%gamma_s, tol)
+
+        ! Physical sanity check: a hot gas mixture has 1 < gamma_s < 5/3
+        @assertTrue(solution%gamma_s > 1.1d0)
+        @assertTrue(solution%gamma_s < 5.0d0/3.0d0)
+
+    end subroutine
+
+    @test
     subroutine test_ionized
 
         type(Mixture) :: products
