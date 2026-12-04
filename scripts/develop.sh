@@ -105,7 +105,9 @@ if [ "$BUILD_GFE" = true ]; then
     GFE="${EXTERN}/gfe"
     GFE_BUILD="${BUILD}/extern/gfe"
     if [[ ! -d "${GFE}" ]]; then
-        git clone https://github.com/Goddard-Fortran-Ecosystem/GFE "${GFE}"
+        # Pinned: GFE v1.32.0+ (gFTL) rejects gfortran < 13 and ifort.
+        # Keep in sync with .github/workflows/basic_build.yml.
+        git clone --branch v1.31.0 https://github.com/Goddard-Fortran-Ecosystem/GFE "${GFE}"
         (cd "${GFE}" && git submodule update --init)
     fi
     cmake -S "${GFE}" -B "${GFE_BUILD}" -G "${GENERATOR}" \

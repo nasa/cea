@@ -138,9 +138,10 @@ CEA uses pFUnit (part of the Goddard Fortran Ecosystem) for unit testing. Tests 
 
 **Prerequisites:**
 1. Clone GFE (which vendors pFUnit) into `extern/gfe`, then build and install
-   it so CMake's `find_package(PFUNIT)` can find it:
+   it so CMake's `find_package(PFUNIT)` can find it. GFE is pinned to v1.31.0
+   because v1.32.0 and later reject gfortran older than 13 and ifort:
    ```bash
-   git clone https://github.com/Goddard-Fortran-Ecosystem/GFE extern/gfe
+   git clone --branch v1.31.0 https://github.com/Goddard-Fortran-Ecosystem/GFE extern/gfe
    cd extern/gfe && git submodule update --init && cd ../..
    cmake -S extern/gfe -B build-dev/extern/gfe -G "Unix Makefiles" \
        -DCMAKE_CXX_COMPILER=g++ -DCMAKE_Fortran_COMPILER=gfortran \
