@@ -124,12 +124,43 @@ Call this out explicitly in your PR description.
 
 ## Testing Expectations
 
-- New features should include tests when feasible
-- Bug fixes should include regression tests when possible
+### Unit Test Requirement
+
+Every pull request that changes source code **must** add or update a unit test that
+exercises the change. Pull requests without one will not be merged unless a written
+justification is accepted (see below).
+
+Where tests go:
+
+- **Fortran core** (`source/*.f90`): add pFUnit tests to the matching
+  `source/<module>_test.pf` file (for example, a change to `source/equilibrium.f90` is
+  tested in `source/equilibrium_test.pf`).
+- **New test files**: if the module you changed has no `_test.pf` file yet, create
+  `source/<module>_test.pf` and add it to the `TEST_SOURCES` list of
+  `add_pfunit_ctest(cea_core_test ...)` in `source/CMakeLists.txt`. Test files not listed
+  there are never built or run.
+- **C bindings** (`source/bind/c/`): add tests under `source/bind/c/tests/`.
+- **Python bindings** (`source/bind/python/`): add tests under `source/bind/python/tests/`.
+
+Bug fixes should include a regression test that fails before the fix and passes after it.
+Refactors may rely on existing tests if those tests already cover the changed code; say
+which tests in the PR description.
+
+The requirement does not apply to changes that only touch comments, whitespace or
+formatting, documentation, or build/CI configuration.
+
+**Exceptions.** Some changes are impractical to unit test (for example, command-line
+handling in `source/main.f90` or file I/O). In that case, explain why in the **Testing**
+section of the PR description. A functional test in `test/main_interface/` is an
+acceptable substitute where it applies. Maintainers decide whether to accept the
+justification.
+
+### Before Submitting
 
 At minimum, contributors should verify that:
 
 - Existing tests pass
+- New or updated tests pass
 - No unintended behavior changes occur
 
 ### Running Tests
@@ -260,6 +291,8 @@ Your PR description should include:
 - Summary of changes
 - Motivation
 - Impacted components
+- Tests added or updated, or a justification for not adding them
+  (see [Unit Test Requirement](#unit-test-requirement))
 - Whether numerical behavior changes (yes/no)
 
 The PR template provides a concise checklist:
