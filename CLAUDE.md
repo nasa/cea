@@ -90,12 +90,19 @@ running one persistent terminal never sees:
 ## Testing
 
 - **Run existing tests** before and after changes
-- **Add regression tests** for bug fixes when possible
+- **REQUIRED: Add or update a unit test** for every source change (other than comments,
+  formatting, docs, or build/CI). Fortran tests go in the matching `source/<module>_test.pf`;
+  register new `.pf` files in `TEST_SOURCES` in `source/CMakeLists.txt`. If a change cannot
+  practically be unit tested, tell the user and draft a written justification for the PR.
+  See "Unit Test Requirement" in `CONTRIBUTING.md`.
+- **Add regression tests** for bug fixes (fail before the fix, pass after)
 - **Add validation tests** for new features
 - **Verify** no unintended behavior changes occur
 
 Test locations:
-- Fortran: Built with `-DCEA_BUILD_TESTING=ON`
+- Fortran unit tests (pFUnit): `source/*_test.pf`, CTest target `cea_core_test`; built with
+  `-DCEA_BUILD_TESTING=ON` and requires pFUnit (skipped silently if not found)
+- C bindings: `source/bind/c/tests/`
 - Python: `pytest source/bind/python/tests`
 - Legacy CLI validation: `test/main_interface/test_main.py`
 - Samples: `samples/` directory contains reference cases
