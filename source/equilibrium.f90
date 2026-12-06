@@ -2347,7 +2347,7 @@ contains
         soln%cv_fr = soln%cp_fr - soln%n*R/1.d3
 
         ! Gamma_s
-        if (soln%gamma_s < 1.d-10) soln%gamma_s = soln%cp_eq/(soln%cp_eq - soln%n)
+        if (soln%gamma_s < 1.d-10) soln%gamma_s = soln%cp_eq/(soln%cp_eq - soln%n * R / 1.d3)
 
     end subroutine
 
