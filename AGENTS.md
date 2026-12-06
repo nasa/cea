@@ -13,6 +13,11 @@ This repository is a scientific computing library (CEA). Follow these rules:
   `rg -n '.{133,}' path/to/file.f90`.
 - Maintain backward compatibility for the legacy user base.
 - If numerical behavior might change, call it out and add validation or tests when possible.
+- Every source change (other than comments, formatting, docs, or build/CI) must add or update
+  a unit test: Fortran in the matching `source/<module>_test.pf` (register new files in
+  `TEST_SOURCES` in `source/CMakeLists.txt`), C in `source/bind/c/tests/`, Python in
+  `source/bind/python/tests/`. If impractical, draft a written justification for the PR.
+  See "Unit Test Requirement" in `CONTRIBUTING.md`.
 - Respect layer boundaries: Fortran core in `source/`, C bindings in `source/bind/c/`,
   Python bindings in `source/bind/python/`.
 - If the public-facing Python API in `source/bind/python/CEA.pyx` changes, update the
