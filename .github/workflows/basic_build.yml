@@ -2,6 +2,8 @@ name: Basic Build
 run-name: "[${{ github.actor }}]: ${{ github.event_name }} to ${{ github.ref_name }}"
 on:
   push:
+    branches: [main]
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 jobs:
@@ -25,7 +27,7 @@ jobs:
             compiler: gcc
             fc: gfortran-14
           - label: macos-arm64-gfortran
-            runs_on: macos-14
+            runs_on: macos-15
             compiler: gcc
             fc: gfortran-14
           - label: windows-amd64-ifx
@@ -418,6 +420,9 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: Goddard-Fortran-Ecosystem/GFE
+          # Pinned: GFE v1.32.0+ (gFTL) rejects gfortran < 13 and ifort, which this
+          # matrix still tests. Keep in sync with scripts/develop.sh.
+          ref: v1.31.0
           path: extern/gfe
           submodules: true
 
