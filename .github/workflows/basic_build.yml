@@ -2,6 +2,8 @@ name: Basic Build
 run-name: "[${{ github.actor }}]: ${{ github.event_name }} to ${{ github.ref_name }}"
 on:
   push:
+    branches: [main]
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 jobs:
@@ -25,7 +27,7 @@ jobs:
             compiler: gcc
             fc: gfortran-14
           - label: macos-arm64-gfortran
-            runs_on: macos-14
+            runs_on: macos-15
             compiler: gcc
             fc: gfortran-14
           - label: windows-amd64-ifx
@@ -47,10 +49,10 @@ jobs:
         shell: bash
     steps:
       - name: Check out CEA
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -199,6 +201,13 @@ jobs:
           call "C:\Program Files (x86)\Intel\oneAPI\setvars.bat" intel64 >nul
           .\build\source\cea.exe -h
 
+      - name: Run legacy CLI reference tests
+        if: matrix.label == 'linux-x86_64-gfortran'
+        env:
+          CEA_EXE: ${{ github.workspace }}/build/source/cea
+        run: |
+          python test/main_interface/test_main.py
+
       - name: Verify C ABI library output (Unix)
         if: runner.os != 'Windows'
         run: |
@@ -212,7 +221,7 @@ jobs:
           ls -la build/source/bind/c/*cea_bindc*
 
       - name: Upload CLI executable artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: cea-cli-${{ matrix.label }}
           if-no-files-found: error
@@ -223,7 +232,7 @@ jobs:
             build/trans.lib
 
       - name: Upload C ABI library artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: cea-bindc-${{ matrix.label }}
           if-no-files-found: error
@@ -241,10 +250,10 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - name: Check out CEA
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -283,10 +292,10 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - name: Check out CEA
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -323,14 +332,14 @@ jobs:
 
   release-artifacts:
     name: Release CLI + C ABI Artifacts
-    needs: build
+    needs: [build, pfunit-tests, python-tests, bindc]
     runs-on: ubuntu-22.04
     if: startsWith(github.ref, 'refs/tags/v')
     permissions:
       contents: write
     steps:
       - name: Download build artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: release-dist
           merge-multiple: false
@@ -353,7 +362,7 @@ jobs:
           cat SHA256SUMS.txt
 
       - name: Publish GitHub release assets
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: release-assets/*
           generate_release_notes: true
@@ -406,13 +415,16 @@ jobs:
         shell: bash
     steps:
       - name: Check out CEA
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Check out GFE
         if: ${{ runner.os != 'Windows' }}
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           repository: Goddard-Fortran-Ecosystem/GFE
+          # Pinned: GFE v1.32.0+ (gFTL) rejects gfortran < 13 and ifort, which this
+          # matrix still tests. Keep in sync with scripts/develop.sh.
+          ref: v1.31.0
           path: extern/gfe
           submodules: true
 
@@ -453,7 +465,7 @@ jobs:
 
       - name: Set up MSVC toolchain (Windows MSVC/Intel)
         if: ${{ runner.os == 'Windows' && (matrix.toolchain.ccompiler == 'msvc' || matrix.toolchain.fcompiler == 'intel') }}
-        uses: ilammy/msvc-dev-cmd@v1
+        uses: step-security/msvc-dev-cmd@v1
 
       - name: Remove MinGW/MSYS paths for Windows Intel builds
         if: ${{ runner.os == 'Windows' && matrix.toolchain.fcompiler == 'intel' }}
