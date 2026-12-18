@@ -203,7 +203,10 @@ Coding Guidelines
     modules when functionality does not fit an existing concern.
   - Keep solver-facing interfaces deterministic: no I/O or global state outside
     of the logging facilities defined in ``cea.f90``.
-  - Add PFUnit tests in ``source/*_test.pf`` whenever you touch a solver module.
+  - Any source change must add or update a PFUnit test in the matching
+    ``source/<module>_test.pf`` file; new test files must be registered in
+    ``source/CMakeLists.txt``.  See "Unit Test Requirement" in
+    ``CONTRIBUTING.md`` for scope and exceptions.
 
 * **Python**
 
