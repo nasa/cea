@@ -1,0 +1,9 @@
+reac
+   fuel=H2 wt%=10 t,k=298.15
+   fuel=AL(cr) wt%=90 t,k=298.15
+   oxid=Air wt%=100 t,k=298.15
+
+prob case=ImaBug rocket eq p,psia=1000,500 phi,eq.ratio=1,
+
+outp short
+end
