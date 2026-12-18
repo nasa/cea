@@ -22,7 +22,8 @@ test_names = [
     "example1", "example2", "example3", "example4", "example5", "example14",   # Equilibrium problems
     "example8", "example9", "example10", "example11", "example12", "example13", # Rocket problems
     "example7",  # Shock problem
-    "example6"   # Deton problem
+    "example6",  # Deton problem
+    "rktTraceSpeciesOutputSegfault"  # Verifies fix to bug #129
     ]
 SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parent.parent

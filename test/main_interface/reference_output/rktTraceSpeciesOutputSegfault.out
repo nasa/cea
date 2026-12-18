@@ -1,0 +1,221 @@
+
+ reac
+    fuel=H2 wt%=10 t,k=298.15
+    fuel=AL(cr) wt%=90 t,k=298.15
+    oxid=Air wt%=100 t,k=298.15
+ 
+ prob case=ImaBug rocket eq p,psia=1000,500 phi,eq.ratio=1,
+ 
+ outp short
+ end
+
+THEORETICAL ROCKET PERFORMANCE ASSUMING EQUILIBRIUM
+COMPOSITION DURING EXPANSION FROM INFINITE AREA COMBUSTOR
+ 
+Pc =  68.95 bar
+ 
+ 
+ 
+            REACTANT     MOLES    ENERGY      TEMP
+                                  KJ/MOL         K
+     H2                 10.000      -0.000    298.15
+     AL(cr)             90.000       0.000    298.15
+     Air               100.000    -125.530    298.15
+ 
+O/F =    6.88884    % Fuel =  12.67613    r, Eq. Ratio =  1.00000    phi, Eq. Ratio =  1.00000
+ 
+
+                        CHAMBER       THROAT
+ Pinf/P                  1.0000       1.7424
+ P, bar                 68.9476      39.5701
+ T, K                   3343.84      3130.31
+ Density, kg/m^3      0.7995E+1    0.4936E+1
+ H, kJ/kg                -3.784     -465.597
+ U, kJ/kg              -866.164    -1267.251
+ G, kJ/kg             -28035.91    -26707.62
+ S, kJ/kg-K               8.383        8.383
+ 
+ M, (1/n)               32.2392      32.4666
+ (dln(V)/dln(P))t       -1.0108      -1.0082
+ (dln(V)/dln(T))p        1.2064       1.1666
+ Cp, kJ/(kg-K)           2.6448       2.4852
+ Gamma_s                 1.1508       1.1522
+ Son. Vel., m/s          996.23       961.06
+ Mach                    0.0000       1.0000
+ 
+ PERFORMANCE PARAMETERS
+ 
+ Ae/At                                1.0000
+ C*, m/s                             1453.42
+ Cf                                   0.6612
+ Ivac, m/s                           1795.19
+ Isp, m/s                             961.05
+ 
+MOLE FRACTIONS
+ 
+ AL(OH)2               6.060E-5     2.380E-5
+ AL(OH)3               1.287E-4     7.984E-5
+ ALO                   2.707E-5     7.916E-6
+ ALOH                  2.914E-4     1.121E-4
+ Ar                    0.008524     0.008579
+ CO                    1.785E-4     1.566E-4
+ CO2                   1.118E-4     1.356E-4
+ H                     0.008131     0.005496
+ H2                    0.029179     0.023706
+ H2O                   0.146919     0.157202
+ HALO2                 1.027E-5     4.171E-6
+ HNO                   7.927E-6     3.848E-6
+ HO2                   1.758E-5     1.028E-5
+ N                     9.970E-6     4.038E-6
+ N2                    0.705356     0.711266
+ N2O                   5.014E-6     2.831E-6
+ NO                    0.010632     0.008004
+ NO2                   6.950E-6     4.218E-6
+ O                     0.002821     0.001856
+ O2                    0.005506     0.004828
+ OH                    0.018496     0.014388
+ AL2O3(L)              0.063563     0.064123
+
+PRODUCTS WHICH WERE CONSIDERED BUT WHOSE MOLE FRACTIONS
+WERE LESS THAN 5.000000E-06 FOR ALL ASSIGNED CONDITIONS
+
+ (CH3COOH)2      (HCOOH)2        AL              AL2             AL2C2          
+ AL2O            AL2O2           AL2O3           ALC             ALC2           
+ ALH             ALH2            ALH3            ALN             ALO2           
+ C               C10H21,n-decyl  C10H8,naphthale C12H10,biphenyl C12H9,o-bipheny
+ C2              C2H             C2H2,acetylene  C2H2,vinylidene C2H3,vinyl     
+ C2H4            C2H4O,ethylen-o C2H5            C2H5OH          C2H6           
+ C2N2            C2O             C3              C3H3,1-propynl  C3H3,2-propynl 
+ C3H4,allene     C3H4,cyclo-     C3H4,propyne    C3H5,allyl      C3H6,cyclo-    
+ C3H6,propylene  C3H6O,acetone   C3H6O,propanal  C3H6O,propylox  C3H7,i-propyl  
+ C3H7,n-propyl   C3H8            C3H8O,1propanol C3H8O,2propanol C3O2           
+ C4              C4H10,isobutane C4H10,n-butane  C4H2,butadiyne  C4H4,1,3-cyclo-
+ C4H6,1butyne    C4H6,2butyne    C4H6,butadiene  C4H6,cyclo-     C4H8,1-butene  
+ C4H8,cis2-buten C4H8,cyclo-     C4H8,isobutene  C4H8,tr2-butene C4H9,i-butyl   
+ C4H9,n-butyl    C4H9,s-butyl    C4H9,t-butyl    C4N2            C5             
+ C5H10,1-pentene C5H10,cyclo-    C5H11,pentyl    C5H11,t-pentyl  C5H12,i-pentane
+ C5H12,n-pentane C5H6,1,3cyclo-  C5H8,cyclo-     C6H10,cyclo-    C6H12,1-hexene 
+ C6H12,cyclo-    C6H13,n-hexyl   C6H14,n-hexane  C6H2            C6H5,phenyl    
+ C6H5O,phenoxy   C6H5OH,phenol   C6H6            C7H14,1-heptene C7H15,n-heptyl 
+ C7H16,2-methylh C7H16,n-heptane C7H7,benzyl     C7H8            C7H8O,cresol-mx
+ C8H10,ethylbenz C8H16,1-octene  C8H17,n-octyl   C8H18,isooctane C8H18,n-octane 
+ C8H8,styrene    C9H19,n-nonyl   CCN             CH              CH2            
+ CH2CO,ketene    CH2OH           CH3             CH3C(CH3)2CH3   CH3CHO,ethanal 
+ CH3CN           CH3CO,acetyl    CH3COOH         CH3N2CH3        CH3O           
+ CH3O2CH3        CH3OCH3         CH3OH           CH3OOH          CH4            
+ CN              CNC             CNCOCN          CNN             COOH           
+ H2O2            HALO            HCCN            HCCO            HCHO,formaldehy
+ HCN             HCO             HCOOH           HNC             HNCO           
+ HNO2            HNO3            HO(CO)2OH       N2H2            N2H4           
+ N2O3            N2O4            N2O5            N3              N3H            
+ NCN             NCO             NH              NH2             NH2NO2         
+ NH2OH           NH3             NO3             O(CH)2O         O3             
+ OCCN            OHCH2COOH       AL(L)           AL(OH)3(a)      AL(cr)         
+ AL2O3(a)        AL4C3(cr)       ALH3(a)         ALN(L)          ALN(cr)        
+ C(gr)           H2O(L)          H2O(cr)        
+
+NOTE. WEIGHT FRACTION OF FUEL IN TOTAL FUELS AND OF OXIDANT IN TOTAL OXIDANTS
+
+Pc =  34.47 bar
+ 
+ 
+ 
+            REACTANT     MOLES    ENERGY      TEMP
+                                  KJ/MOL         K
+     H2                 10.000      -0.000    298.15
+     AL(cr)             90.000       0.000    298.15
+     Air               100.000    -125.530    298.15
+ 
+O/F =    6.88884    % Fuel =  12.67613    r, Eq. Ratio =  1.00000    phi, Eq. Ratio =  1.00000
+ 
+
+                        CHAMBER       THROAT
+ Pinf/P                  1.0000       1.7398
+ P, bar                 34.4738      19.8149
+ T, K                   3294.95      3093.11
+ Density, kg/m^3      0.4037E+1    0.2491E+1
+ H, kJ/kg                -3.784     -460.253
+ U, kJ/kg              -857.697    -1255.570
+ G, kJ/kg             -28216.46    -26944.74
+ S, kJ/kg-K               8.562        8.562
+ 
+ M, (1/n)               32.0828      32.3365
+ (dln(V)/dln(P))t       -1.0129      -1.0098
+ (dln(V)/dln(T))p        1.2467       1.2010
+ Cp, kJ/(kg-K)           2.8589       2.6749
+ Gamma_s                 1.1468       1.1479
+ Son. Vel., m/s          989.60       955.48
+ Mach                    0.0000       1.0000
+ 
+ PERFORMANCE PARAMETERS
+ 
+ Ae/At                                1.0000
+ C*, m/s                             1448.16
+ Cf                                   0.6598
+ Ivac, m/s                           1787.85
+ Isp, m/s                             955.48
+ 
+MOLE FRACTIONS
+ 
+ AL(OH)2               5.156E-5     2.097E-5
+ AL(OH)3               8.015E-5     5.063E-5
+ ALO                   4.051E-5     1.245E-5
+ ALOH                  3.724E-4     1.490E-4
+ Ar                    0.008485     0.008547
+ CO                    1.860E-4     1.658E-4
+ CO2                   1.030E-4     1.254E-4
+ H                     0.010649     0.007381
+ H2                    0.031994     0.026466
+ H2O                   0.140985     0.151861
+ HALO2                 1.095E-5     4.603E-6
+ HNO                   5.958E-6     2.967E-6
+ HO2                   1.516E-5     9.070E-6
+ N                     1.087E-5     4.557E-6
+ N2                    0.701993     0.708421
+ NO                    0.010936     0.008338
+ NO2                   5.621E-6     3.467E-6
+ O                     0.003764     0.002536
+ O2                    0.006447     0.005722
+ OH                    0.020590     0.016294
+ AL2O3(L)              0.063254     0.063877
+
+PRODUCTS WHICH WERE CONSIDERED BUT WHOSE MOLE FRACTIONS
+WERE LESS THAN 5.000000E-06 FOR ALL ASSIGNED CONDITIONS
+
+ (CH3COOH)2      (HCOOH)2        AL              AL2             AL2C2          
+ AL2O            AL2O2           AL2O3           ALC             ALC2           
+ ALH             ALH2            ALH3            ALN             ALO2           
+ C               C10H21,n-decyl  C10H8,naphthale C12H10,biphenyl C12H9,o-bipheny
+ C2              C2H             C2H2,acetylene  C2H2,vinylidene C2H3,vinyl     
+ C2H4            C2H4O,ethylen-o C2H5            C2H5OH          C2H6           
+ C2N2            C2O             C3              C3H3,1-propynl  C3H3,2-propynl 
+ C3H4,allene     C3H4,cyclo-     C3H4,propyne    C3H5,allyl      C3H6,cyclo-    
+ C3H6,propylene  C3H6O,acetone   C3H6O,propanal  C3H6O,propylox  C3H7,i-propyl  
+ C3H7,n-propyl   C3H8            C3H8O,1propanol C3H8O,2propanol C3O2           
+ C4              C4H10,isobutane C4H10,n-butane  C4H2,butadiyne  C4H4,1,3-cyclo-
+ C4H6,1butyne    C4H6,2butyne    C4H6,butadiene  C4H6,cyclo-     C4H8,1-butene  
+ C4H8,cis2-buten C4H8,cyclo-     C4H8,isobutene  C4H8,tr2-butene C4H9,i-butyl   
+ C4H9,n-butyl    C4H9,s-butyl    C4H9,t-butyl    C4N2            C5             
+ C5H10,1-pentene C5H10,cyclo-    C5H11,pentyl    C5H11,t-pentyl  C5H12,i-pentane
+ C5H12,n-pentane C5H6,1,3cyclo-  C5H8,cyclo-     C6H10,cyclo-    C6H12,1-hexene 
+ C6H12,cyclo-    C6H13,n-hexyl   C6H14,n-hexane  C6H2            C6H5,phenyl    
+ C6H5O,phenoxy   C6H5OH,phenol   C6H6            C7H14,1-heptene C7H15,n-heptyl 
+ C7H16,2-methylh C7H16,n-heptane C7H7,benzyl     C7H8            C7H8O,cresol-mx
+ C8H10,ethylbenz C8H16,1-octene  C8H17,n-octyl   C8H18,isooctane C8H18,n-octane 
+ C8H8,styrene    C9H19,n-nonyl   CCN             CH              CH2            
+ CH2CO,ketene    CH2OH           CH3             CH3C(CH3)2CH3   CH3CHO,ethanal 
+ CH3CN           CH3CO,acetyl    CH3COOH         CH3N2CH3        CH3O           
+ CH3O2CH3        CH3OCH3         CH3OH           CH3OOH          CH4            
+ CN              CNC             CNCOCN          CNN             COOH           
+ H2O2            HALO            HCCN            HCCO            HCHO,formaldehy
+ HCN             HCO             HCOOH           HNC             HNCO           
+ HNO2            HNO3            HO(CO)2OH       N2H2            N2H4           
+ N2O             N2O3            N2O4            N2O5            N3             
+ N3H             NCN             NCO             NH              NH2            
+ NH2NO2          NH2OH           NH3             NO3             O(CH)2O        
+ O3              OCCN            OHCH2COOH       AL(L)           AL(OH)3(a)     
+ AL(cr)          AL2O3(a)        AL4C3(cr)       ALH3(a)         ALN(L)         
+ ALN(cr)         C(gr)           H2O(L)          H2O(cr)        
+
+NOTE. WEIGHT FRACTION OF FUEL IN TOTAL FUELS AND OF OXIDANT IN TOTAL OXIDANTS
+
