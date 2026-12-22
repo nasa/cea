@@ -211,6 +211,7 @@ class Reactant:
     def __init__(
         self,
         name: str,
+        *,
         formula: Mapping[str, SupportsFloat] | None = None,
         molecular_weight: SupportsFloat,
         enthalpy: SupportsFloat,
@@ -222,6 +223,7 @@ class Reactant:
     def __init__(
         self,
         name: str,
+        *,
         formula: Mapping[str, SupportsFloat] | None = None,
         molecular_weight: SupportsFloat | None = None,
         enthalpy: SupportsFloat,
