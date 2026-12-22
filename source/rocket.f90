@@ -19,6 +19,8 @@ module cea_rocket
 
     integer, parameter :: rocket_warning_none = 0
     integer, parameter :: rocket_warning_condensed_temp_range = 1
+    integer, parameter :: rocket_warning_throat_discontinuity = 2
+    integer, parameter :: rocket_warning_throat_not_located = 3
 
     type :: RocketSolver
         !! Rocket solver class
@@ -98,7 +100,7 @@ module cea_rocket
         integer :: status_code = rocket_status_failed
             !! Rocket solve status
         integer :: warning_code = rocket_warning_none
-            !! Legacy warning selector for partial output
+            !! Legacy warning selector
         integer :: last_completed_idx = 0
             !! Last successfully completed station index
 
@@ -417,6 +419,15 @@ contains
         soln%num_pts = max(0, soln%last_completed_idx)
     end subroutine
 
+    subroutine mark_failed(soln)
+        ! The chamber did not converge, so there is no other station to report
+        type(RocketSolution), intent(inout) :: soln
+
+        soln%converged = .false.
+        soln%status_code = rocket_status_failed
+        soln%num_pts = 1
+    end subroutine
+
     subroutine RocketSolver_solve_subar_frozen(self, soln, idx, n_frz, pc, subar, h_inf, ln_pinf_pt, awt)
         class(RocketSolver), intent(in) :: self
         type(RocketSolution), intent(inout) :: soln
@@ -496,15 +507,21 @@ contains
         real(dp) :: h                        ! Enthalpy at any other station (temporary)
         real(dp) :: gamma_s                  ! Temp variable for isentropic exponent gamma_s
         real(dp) :: T_melt                   ! Melting temperature of the condensed species
+        real(dp) :: p_melt                   ! Pressure at the melting point
         real(dp) :: dlt                      ! Log(T_melt/T)
         real(dp) :: cp                       ! Mixture specific heat at constant pressure
         real(dp) :: dlnV_dlnT                ! Partial derivative of ln(V) with respect to ln(T)
+        logical :: at_melt                   ! True once the pressure is set to that of the melting point
+        logical :: located                   ! True once the throat is located
 
         call log_debug("Starting equilibrium throat calculations")
 
         ! Initialization
         soln%station(idx) = "throat  "
+        soln%warning_code = rocket_warning_none
         T_melt = 0.0d0
+        at_melt = .false.
+        located = .false.
 
         ! Initial estimate pressure ratio (Eq. 6.15)
         gamma_s = soln%eq_partials(1)%gamma_s
@@ -530,23 +547,42 @@ contains
 
             awt = soln%eq_soln(idx)%n*soln%eq_soln(idx)%T/(soln%pressure(idx)*sqrt(usq))
 
-            ! Check throat convergence tolerance (Eq. 6.16)
-            if (abs(usq - asq)/usq <= ut_tol) exit
+            ! At the melting point the velocity of sound drops from above to below the flow velocity. No
+            ! pressure gives Mach 1, so the throat is at the jump and the flow velocity is taken as sonic.
+            if (at_melt) then
+                soln%v_sonic(idx) = sqrt(usq)
+                soln%mach(idx) = 1.0d0
+                soln%warning_code = rocket_warning_throat_discontinuity
+                located = .true.
+                exit
+            end if
+
+            ! Check throat convergence tolerance (Eq. 6.16); a negative usq must not pass
+            located = (abs(usq - asq) <= ut_tol*usq)
+            if (located) exit
+
+            ! Keep the pressure of the last solution
+            if (i == max_iter_throat) exit
 
             ! Update estimate pressure if not converged (Eq. 6.17)
             p = soln%pressure(idx)*((1.0d0 + gamma_s*(usq/asq))/(1.0d0 + gamma_s))
             if (i <= 3) then
                 if (soln%eq_soln(idx)%j_sol /= 0) then
-                    T_melt = soln%eq_soln(idx)%T
+                    if (soln%eq_soln(idx)%converged) T_melt = soln%eq_soln(idx)%T
                     soln%pressure(idx) = p
                 else if (abs(T_melt) < 1.0d-6) then
                     soln%pressure(idx) = p
                 else  ! T_melt /= 0
+                    ! Pressure of the melting point (Eq. 6.18)
                     dlt = log(T_melt/soln%eq_soln(idx)%T)
-                    cp = dot_product(soln%eq_soln(idx)%nj, soln%eq_soln(idx)%thermo%cp)
+                    cp = soln%eq_partials(idx)%cp_eq
                     dlnV_dlnT = soln%eq_partials(idx)%dlnV_dlnT
-                    soln%pressure(idx) = soln%pressure(idx)*exp(dlt*cp/(soln%eq_soln(idx)%n*dlnV_dlnT))
-                    exit
+                    p_melt = soln%pressure(idx)*exp(dlt*cp/(soln%eq_soln(idx)%n*dlnV_dlnT))
+
+                    ! The throat is there if the flow reaches the melting point before Mach 1
+                    at_melt = (p < p_melt .and. p_melt < soln%pressure(idx))
+                    if (at_melt) p = p_melt
+                    soln%pressure(idx) = p
                 end if
             else
                 delta_p = abs(p-soln%pressure(idx))/20.d0
@@ -554,6 +590,8 @@ contains
             end if
 
         end do
+
+        if (.not. (located .and. soln%eq_soln(idx)%converged)) soln%warning_code = rocket_warning_throat_not_located
 
         soln%i_save = idx
         ! Update i_save if solid and liquid are both present
@@ -1124,6 +1162,11 @@ contains
         soln%pressure(1) = pc
         soln%mach(1) = 0.0d0
 
+        if (.not. soln%eq_soln(1)%converged) then
+            call mark_failed(soln)
+            return
+        end if
+
         if (frozen .and. n_frz_ <= 1) then
             gamma_s = (soln%eq_soln(1)%cp_fr/(R*1.d-3))/((soln%eq_soln(1)%cp_fr/(R*1.d-3))-soln%eq_soln(1)%n)
             soln%gamma_s(1) = gamma_s
@@ -1367,6 +1410,12 @@ contains
         ! Set the states
         soln%pressure(idx) = pc
         soln%mach(idx) = 0.0d0
+
+        if (.not. soln%eq_soln(idx)%converged) then
+            call mark_failed(soln)
+            return
+        end if
+
         gamma_s = soln%eq_partials(idx)%gamma_s  ! Save gamma_s as the initial value for the next station
         soln%gamma_s(1) = gamma_s
         soln%v_sonic(idx) = sqrt(soln%eq_soln(idx)%n*R*soln%gamma_s(idx)*soln%eq_soln(idx)%T)
@@ -1406,6 +1455,10 @@ contains
             else
                 call self%eq_solver%solve(soln%eq_soln(2), prob_type, state1, p_inf, reactant_weights, &
                     partials=soln%eq_partials(2))
+            end if
+            if (.not. soln%eq_soln(2)%converged) then
+                call mark_failed(soln)
+                return
             end if
 
             ! Save the reference enthalpy at infinity
@@ -1700,6 +1753,16 @@ contains
             ! CF
             soln%cf(i) = soln%i_sp(i)/soln%c_star(i) ! *gc
         end do
+
+        select case (soln%warning_code)
+            case (rocket_warning_throat_discontinuity)
+                call log_info('RocketSolver: discontinuity at the throat')
+            case (rocket_warning_throat_not_located)
+                ! c*, CF and the area ratios depend on the throat, so none of the stations is reliable
+                call log_warning('RocketSolver: the throat was not located')
+                soln%converged = .false.
+                soln%status_code = rocket_status_partial
+        end select
 
     end subroutine
 

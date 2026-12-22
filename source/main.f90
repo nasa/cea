@@ -7,7 +7,8 @@ program cea
     use cea_input, only: ProblemDB, read_input
     use cea_equilibrium, only: EqSolver, EqSolution, EqPartials
     use cea_rocket, only: RocketSolver, RocketSolution, &
-                          rocket_status_partial, rocket_warning_condensed_temp_range
+                          rocket_status_failed, rocket_warning_condensed_temp_range, &
+                          rocket_warning_throat_discontinuity, rocket_warning_throat_not_located
     use cea_shock, only: ShockSolver, ShockSolution
     use cea_detonation, only: DetonSolver, DetonSolution
     use cea_db_compile, only: compile_thermo_database, compile_transport_database
@@ -2771,6 +2772,13 @@ contains
                     end if
                     write(ioout,*) ""
 
+                    ! There is no table to print if the chamber did not converge
+                    if (solutions(i,j,k)%status_code == rocket_status_failed) then
+                        write(ioout, '(A)') " CALCULATIONS STOPPED: THE CHAMBER DID NOT CONVERGE (ROCKET)"
+                        write(ioout, '(A)') ""
+                        cycle
+                    end if
+
                     ! Print the header with station names aligned to F13.x value columns.
                     if (prob%output%long) then
                         call write_long_station_header(ioout, prob%problem%rkt_finite_area, ne)
@@ -3585,12 +3593,16 @@ contains
         integer, intent(in) :: ioout
         type(RocketSolution), intent(in) :: solution
 
-        if (solution%status_code /= rocket_status_partial) return
-
         select case (solution%warning_code)
             case (rocket_warning_condensed_temp_range)
                 write(ioout, '(A)') " WARNING!!  CALCULATIONS WERE STOPPED BECAUSE NEXT POINT IS MORE"
                 write(ioout, '(A)') " THAN 50 K BELOW THE TEMPERATURE RANGE OF A CONDENSED SPECIES (ROCKET)"
+                write(ioout, '(A)') ""
+            case (rocket_warning_throat_discontinuity)
+                write(ioout, '(A)') " WARNING!!  DISCONTINUITY AT THE THROAT (ROCKET)"
+                write(ioout, '(A)') ""
+            case (rocket_warning_throat_not_located)
+                write(ioout, '(A)') " WARNING!!  DIFFICULTY IN LOCATING THROAT (ROCKET)"
                 write(ioout, '(A)') ""
         end select
     end subroutine

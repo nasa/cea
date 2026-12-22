@@ -577,6 +577,137 @@ contains
     end subroutine
 
     @test
+    subroutine test_rocket_throat_at_melting_point()
+        ! The flow reaches the melting point of Al2O3 before Mach 1. Expected values from CEA2.
+        type(Mixture) :: products
+        type(Mixture) :: reactants
+        type(RocketSolver) :: solver
+        type(RocketSolution) :: soln
+        character(:), allocatable :: product_names(:)
+        real(dp) :: hc, pc, weights(3)
+        real(dp), parameter :: tol = 1.0d-4
+
+        reactants = Mixture(all_thermo, ['AL(cr)    ', 'RP-1      ', 'NH4CLO4(I)'])
+        product_names = reactants%get_products(all_thermo)
+        products = Mixture(all_thermo, product_names)
+
+        weights = [0.10d0, 0.19d0, 0.71d0]
+        hc = reactants%calc_enthalpy(weights, 298.15d0)/R
+        pc = 70.0d0
+
+        solver = RocketSolver(products, reactants)
+
+        ! Infinite-area combustor
+        soln = solver%solve(weights, pc, pi_p=[70.0d0], hc=hc, fac=.false.)
+
+        @assertTrue(soln%converged)
+        @assertEqual(rocket_status_success, soln%status_code)
+        @assertEqual(rocket_warning_throat_discontinuity, soln%warning_code)
+        @assertRelativelyEqual(2327.00d0, soln%eq_soln(2)%T, tol)
+        @assertRelativelyEqual(42.185d0, soln%pressure(2), tol)
+        @assertRelativelyEqual(1.0d0, soln%mach(2), tol)
+        @assertRelativelyEqual(1503.9d0, soln%c_star(2), tol)
+        @assertRelativelyEqual(960.7d0, soln%i_sp(2), tol)
+        @assertRelativelyEqual(8.5071d0, soln%ae_at(3), tol)
+        @assertRelativelyEqual(2404.2d0, soln%i_sp(3), tol)
+
+        ! Finite-area combustor
+        soln = solver%solve(weights, pc, pi_p=[70.0d0], hc=hc, fac=.true., ac_at=2.0d0)
+
+        @assertTrue(soln%converged)
+        @assertEqual(rocket_warning_throat_discontinuity, soln%warning_code)
+        @assertRelativelyEqual(62.663d0, soln%pressure(3), tol)
+        @assertRelativelyEqual(2327.00d0, soln%eq_soln(4)%T, tol)
+        @assertRelativelyEqual(40.044d0, soln%pressure(4), tol)
+        @assertRelativelyEqual(1503.9d0, soln%c_star(4), tol)
+        @assertRelativelyEqual(960.3d0, soln%i_sp(4), tol)
+    end subroutine
+
+    @test
+    subroutine test_rocket_throat_below_melting_point()
+        ! The flow is still subsonic when all BeO is solid, so the throat is below the melting point (2851 K).
+        ! The expected c* is that of the largest mass flux along the isentrope.
+        type(Mixture) :: products
+        type(Mixture) :: reactants
+        type(RocketSolver) :: solver
+        type(RocketSolution) :: soln
+        character(:), allocatable :: product_names(:)
+        real(dp) :: hc, weights(3)
+        real(dp), parameter :: tol = 1.0d-4
+
+        reactants = Mixture(all_thermo, ['Be(a)     ', 'RP-1      ', 'NH4CLO4(I)'])
+        product_names = reactants%get_products(all_thermo)
+        products = Mixture(all_thermo, product_names)
+
+        weights = [0.14d0, 0.18d0, 0.68d0]
+        hc = reactants%calc_enthalpy(weights, 298.15d0)/R
+
+        solver = RocketSolver(products, reactants)
+        soln = solver%solve(weights, 20.0d0, hc=hc, fac=.false.)
+
+        @assertTrue(soln%converged)
+        @assertEqual(rocket_warning_none, soln%warning_code)
+        @assertRelativelyEqual(2827.2d0, soln%eq_soln(2)%T, tol)
+        @assertRelativelyEqual(1.0d0, soln%mach(2), tol)
+        @assertRelativelyEqual(1699.55d0, soln%c_star(2), tol)
+    end subroutine
+
+    @test
+    subroutine test_rocket_throat_not_located()
+        ! C(gr) forms at the throat, and the throat iteration does not converge
+        type(Mixture) :: products
+        type(Mixture) :: reactants
+        type(RocketSolver) :: solver
+        type(RocketSolution) :: soln
+        character(:), allocatable :: product_names(:)
+        real(dp) :: hc, weights(2)
+
+        reactants = Mixture(all_thermo, ['C2H5OH(L)', 'O2(L)    '])
+        product_names = reactants%get_products(all_thermo)
+        products = Mixture(all_thermo, product_names)
+
+        weights = reactants%weights_from_of([0.0d0, 1.0d0], [1.0d0, 0.0d0], 0.52d0)
+        hc = reactants%calc_enthalpy(weights, [298.15d0, 90.17d0])/R
+
+        solver = RocketSolver(products, reactants)
+        soln = solver%solve(weights, 70.0d0, pi_p=[70.0d0], hc=hc, fac=.false.)
+
+        @assertFalse(soln%converged)
+        @assertEqual(rocket_status_partial, soln%status_code)
+        @assertEqual(rocket_warning_throat_not_located, soln%warning_code)
+        @assertEqual(3, soln%num_pts)
+    end subroutine
+
+    @test
+    subroutine test_rocket_chamber_not_converged()
+        ! The enthalpy is too low for any product mixture, so the chamber has no solution
+        type(Mixture) :: products
+        type(Mixture) :: reactants
+        type(RocketSolver) :: solver
+        type(RocketSolution) :: soln
+        character(:), allocatable :: product_names(:)
+        real(dp) :: weights(2)
+        real(dp), parameter :: hc = -3000.0d0, pc = 53.3172d0
+
+        reactants = Mixture(all_thermo, ['H2(L)', 'O2(L)'])
+        product_names = reactants%get_products(all_thermo)
+        products = Mixture(all_thermo, product_names)
+        weights = reactants%weights_from_of([0.0d0, 1.0d0], [1.0d0, 0.0d0], 5.55157d0)
+
+        solver = RocketSolver(products, reactants)
+
+        soln = solver%solve(weights, pc, pi_p=[10.0d0], hc=hc, fac=.false.)
+        @assertFalse(soln%converged)
+        @assertEqual(rocket_status_failed, soln%status_code)
+        @assertEqual(1, soln%num_pts)
+
+        soln = solver%solve(weights, pc, pi_p=[10.0d0], hc=hc, fac=.true., ac_at=2.0d0)
+        @assertFalse(soln%converged)
+        @assertEqual(rocket_status_failed, soln%status_code)
+        @assertEqual(1, soln%num_pts)
+    end subroutine
+
+    @test
     subroutine test_rocket_transport
         type(Mixture) :: products
         type(Mixture) :: reactants
