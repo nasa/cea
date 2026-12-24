@@ -4281,4 +4281,28 @@ contains
         @assertTrue(max_nj_diff < 1.0d-6)
     end subroutine
 
+    @test
+    subroutine test_condensed_products_listed_first_are_sorted
+        ! The path the command line uses for an "only" list
+        type(Mixture) :: reactants
+        type(Mixture) :: products
+        type(EqSolver) :: solver
+        type(EqSolution) :: soln
+
+        reactants = Mixture(all_thermo, ['AL2O3(a)', 'N2      '])
+        products = Mixture(all_thermo, [character(8) :: 'AL2O3(a)', 'AL2O3(L)', 'AL', 'ALO', 'AL2O', &
+                                        'O', 'O2', 'N2', 'N', 'NO'], sort_condensed=.true.)
+        @assertFalse(any(products%is_condensed(:products%num_gas)))
+
+        solver = EqSolver(products, reactants)
+        soln = EqSolution(solver)
+        call solver%solve(soln, 'tp', 2000.0d0, 20.0d0, [0.6d0, 0.4d0])
+
+        ! Below the melting point only the solid is present
+        @assertTrue(soln%converged)
+        @assertEqual('AL2O3(a)', trim(products%species_names(9)))
+        @assertGreaterThan(soln%nj(9), 0.0d0)
+        @assertEqual(0.0d0, soln%nj(10))
+    end subroutine
+
 end module

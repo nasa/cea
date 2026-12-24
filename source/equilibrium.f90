@@ -2474,6 +2474,15 @@ contains
 
         call log_debug("Starting Eq. Solve.")
 
+        ! Gases are indexed as 1:num_gas and condensed species after them. Any other
+        ! order pairs species with the wrong data, so refuse it instead of solving.
+        do i = 1, self%num_gas
+            if (self%products%is_condensed(i)) then
+                call abort("EqSolver_solve: condensed product "//trim(self%products%species_names(i))// &
+                           " is listed before a gas. List all gases first, then condensed species.")
+            end if
+        end do
+
         ! If the prior solve did not converge, restore the last stable iterate
         ! seed before applying new constraints for this solve call.
         was_converged = soln%converged

@@ -28,6 +28,31 @@ def test_eqsolver_preserves_double_precision_states(cea_module):
     assert soln.P == pressure
 
 
+def test_solvers_reject_condensed_product_before_gas(cea_module):
+    reactants = cea_module.Mixture(["AL2O3(a)", "N2"])
+    gases = ["AL", "ALO", "AL2O", "O", "O2", "N2", "N", "NO"]
+    condensed = ["AL2O3(a)", "AL2O3(L)"]
+    weights = np.array([0.6, 0.4], dtype=np.float64)
+    message = r"AL2O3\(a\) .*listed before a gas"
+
+    products = cea_module.Mixture(condensed + gases)
+    solver = cea_module.EqSolver(products, reactants=reactants)
+    with pytest.raises(RuntimeError, match=message):
+        solver.solve(cea_module.EqSolution(solver), cea_module.TP, 2000.0, 20.0, weights)
+
+    rocket = cea_module.RocketSolver(products, reactants=reactants)
+    with pytest.raises(RuntimeError, match=message):
+        rocket.solve(cea_module.RocketSolution(rocket), weights, pc=20.0, pi_p=[2.0], tc=3500.0, iac=True)
+
+    # Gases first is the supported order: below the melting point only the solid is present
+    solver = cea_module.EqSolver(cea_module.Mixture(gases + condensed), reactants=reactants)
+    soln = cea_module.EqSolution(solver)
+    solver.solve(soln, cea_module.TP, 2000.0, 20.0, weights)
+    assert soln.converged
+    assert soln.mole_fractions["AL2O3(a)"] == pytest.approx(0.291844, rel=1e-4)
+    assert soln.mole_fractions["AL2O3(L)"] == 0.0
+
+
 def test_rocket_solver_rejects_conflicting_hc_tc(cea_module):
     reactants_mix, products_mix, weights = _basic_reactants(cea_module)
     solver = cea_module.RocketSolver(products_mix, reactants=reactants_mix)

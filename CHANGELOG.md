@@ -12,6 +12,11 @@ All notable user-visible changes to this project are documented here.
   NaNs, and nondeterministic results when `reactants` is accidentally omitted.
   The error points to `reactants=reac`; valid products-as-reactants calls remain
   supported, with no numerical changes for valid inputs.
+- Equilibrium solves no longer return wrong results when a condensed product is
+  listed before a gas. The solver indexes gases first, so such a list could mix
+  up species data and still report `converged`. The solve now stops with an
+  error naming the species, and the command-line `only` list is sorted (gases
+  first). Results for lists that already had gases first are unchanged.
 
 ### Added
 
